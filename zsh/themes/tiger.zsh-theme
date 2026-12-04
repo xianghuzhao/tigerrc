@@ -1,9 +1,32 @@
 if [ $UID -eq 0 ]; then NCOLOR="red"; else NCOLOR="green"; fi
 
+_tiger_first_line() {
+  local left="%B%{$fg[cyan]%}[%n@%M]%{$reset_color%}%b %{$fg[yellow]%}%~%{$reset_color%} $(git_prompt_info)%{$fg[green]%}%(!.#.$)%{$reset_color%}"
+  print -rn -- "$left"
+
+  # Reserve 21 columns for the timestamp and one for the right margin.
+  local -i start=$(( COLUMNS - 22 ))
+  (( start > 0 )) || return 0
+
+  # Measure the whole left prompt even when it would wrap on screen.
+  local COLUMNS=2147483647
+  local fits="${left}%(${start}l.N.Y)"
+  [[ ${(%)fits} == *Y ]] || return 0
+
+  # Each %l condition adds one space until the clock reaches its column.
+  local padding="%(${start}l.. )"
+  local clock='[%D{%Y/%m/%d %H:%M:%S}]'
+  local gap=""
+  repeat $start; do
+    gap+=$padding
+  done
+  printf "%%(%dl..%s%s)" "$start" "$gap" "$clock"
+}
+
 #PROMPT='%B[%n@%M]%b %{$fg[blue]%}%~%{$reset_color%} $(git_prompt_info)%(!.#.$)
-PROMPT='%B%{$fg[cyan]%}[%n@%M]%{$reset_color%}%b %{$fg[yellow]%}%~%{$reset_color%} $(git_prompt_info)%{$fg[green]%}%(!.#.$)
- %(!.#.$) %{$reset_color%}'
-RPROMPT='[%D{%Y/%m/%d %H:%M:%S}]'
+PROMPT='$(_tiger_first_line)
+ %{$fg[green]%}%(!.#.$) %{$reset_color%}'
+#RPROMPT='[%D{%Y/%m/%d %H:%M:%S}]'
 
 # git theming
 ZSH_THEME_GIT_PROMPT_PREFIX="%{$fg_bold[blue]%}(%{$fg_no_bold[red]%}%B"
