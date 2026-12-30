@@ -2,6 +2,7 @@ font-family = "SauceCodePro Nerd Font"
 font-style = "Medium"
 font-size = 15
 font-thicken = true
+font-codepoint-map = "U+4E00-U+9FFF=PingFang SC"
 
 theme = "Gruvbox Dark Hard"
 
